@@ -1,0 +1,21 @@
+name: Run ML Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  trigger-pipeline:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Trigger Pipeline via REST
+        env:
+          PIPELINE_ENDPOINT: ${{ secrets.PIPELINE_ENDPOINT }}
+          PIPELINE_KEY: ${{ secrets.PIPELINE_KEY }}
+        run: |
+          curl -X POST "$PIPELINE_ENDPOINT" \
+            -H "Authorization: aml-auth $PIPELINE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"ExperimentName": "production-run"}'
